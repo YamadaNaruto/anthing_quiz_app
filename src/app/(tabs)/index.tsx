@@ -28,12 +28,7 @@ export default function HomeScreen() {
       <ThemedText style={styles.title}>いつでも・なんでもクイズ</ThemedText>
       <Link href="/make_junre" asChild>
         <TouchableOpacity style={styles.Buttons} >
-            <ThemedText style={styles.Buttontext}> ジャンル作成</ThemedText>
-        </TouchableOpacity>
-      </Link>
-      <Link href="/select_junre" asChild>
-        <TouchableOpacity style={styles.Buttons} >
-            <ThemedText style={styles.Buttontext}> ジャンル選択</ThemedText>
+            <ThemedText style={styles.Buttontext}> ジャンル選択,作成</ThemedText>
         </TouchableOpacity>
       </Link>
       <Link href="/all_junre_test" asChild>

@@ -4,7 +4,7 @@ import { View } from "react-native"
 export default function select_junre() {
   return (
      <View>
-          <ThemedText>all_junre_tests</ThemedText>  
+          <ThemedText>select_junre_tests</ThemedText>  
      </View>
   )
 }
