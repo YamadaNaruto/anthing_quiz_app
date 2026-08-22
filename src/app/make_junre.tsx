@@ -63,7 +63,7 @@ export default function make_junre() {
       {genres.map((g) => (
         <View key={g.id} style={styles.genreRow}>
           <Link
-            href={{ pathname: '/select_junre', params: { id: g.id, name: g.name } }}
+            href={{ pathname: '/testormakequiz', params: { id: g.id, name: g.name } }}
             asChild
           >
             <TouchableOpacity style={styles.Buttons}>

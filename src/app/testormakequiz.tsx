@@ -16,7 +16,7 @@ export default function TestorMakequiz() {
                  <ThemedText style={styles.Buttontext}> クイズ作成</ThemedText>
              </TouchableOpacity>
            </Link>
-           <Link href="/all_junre_test" asChild>
+           <Link href={ {pathname: "/do_quiz" , params: {id:id, name: name}}} asChild>
              <TouchableOpacity style={styles.Buttons} >
                  <ThemedText style={styles.Buttontext}> クイズする</ThemedText>
              </TouchableOpacity>
