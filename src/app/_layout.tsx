@@ -6,7 +6,7 @@ import { useColorScheme } from 'react-native';
 
 async function migrateDbIfNeeded(db: SQLiteDatabase) {
     //起動時に一回だけ走る．テーブル作成やスキーマ更新をここで管理
-    const DATABASE_VERSION = 1;
+    const DATABASE_VERSION = 2;
     const row = await db.getFirstAsync<{ user_version:number}>('PRAGMA user_version');
     let currentVersion = row?.user_version  ?? 0;
     if (currentVersion >= DATABASE_VERSION) return;//最新なら何もしない
@@ -32,6 +32,10 @@ async function migrateDbIfNeeded(db: SQLiteDatabase) {
             `);
             currentVersion = 1;
     }
+    if (currentVersion === 1) {
+      await db.execAsync(`ALTER TABLE questions ADD COLUMN correct_count INTEGER NOT NULL DEFAULT 0;`)
+      currentVersion = 2
+    }
     await db.execAsync(`PRAGMA user_version = ${DATABASE_VERSION}`);
 }
 
@@ -42,10 +46,12 @@ export default function TabLayout() {
     <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
       <AnimatedSplashOverlay />
         <SQLiteProvider databaseName='quiz.db' onInit={migrateDbIfNeeded}>
-           <Stack>
+           <Stack screenOptions={{headerBackButtonDisplayMode:"minimal"}}>
                 <Stack.Screen name="(tabs)" options={{ headerShown: false, title:'ホーム' } }  />
                 <Stack.Screen name='make_junre' options={{title: 'ジャンル'}}/>
                 <Stack.Screen name='all_junre_test' options={{title: '全ジャンルテスト'}}/>
+            
+
               
            </Stack> 
         </SQLiteProvider>

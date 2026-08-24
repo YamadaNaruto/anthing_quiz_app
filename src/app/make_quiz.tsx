@@ -17,7 +17,7 @@ export default function make_quiz() {
     console.log(id,name);
     //クイズをロード
     const loadQuiz = async () => {
-        const rows = await db.getAllAsync<QUIZ>('SELECT * FROM questions ORDER BY id DESC');
+        const rows = await db.getAllAsync<QUIZ>('SELECT * FROM questions WHERE genre_id = ? ORDER BY id DESC',id);
         setQuiz(rows);
       };
     
