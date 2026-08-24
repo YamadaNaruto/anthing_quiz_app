@@ -1,67 +1,99 @@
+import { AppButton } from "@/components/app-button";
 import { ThemedText } from "@/components/themed-text";
-import { useLocalSearchParams, useRouter } from "expo-router";
+import { ThemedView } from "@/components/themed-view";
+import { Spacing } from "@/constants/theme";
+import { useRouter } from "expo-router";
 import { useSQLiteContext } from "expo-sqlite";
 import { useEffect, useState } from "react";
-import { Button, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 
 import { QuestionWithGenre } from "@/types";
 
 export default function all_junre_test() {
     const db = useSQLiteContext();
     const router = useRouter();
-    const {id ,name} = useLocalSearchParams<{id:string,name:string}>();
-    const [question,setQuestion] = useState<QuestionWithGenre[]>([]);
-    const [currentIndex,setCurrentIndex] = useState(0);
-    const [showAnswer,setShowAnswer] = useState(false);
+    const [question, setQuestion] = useState<QuestionWithGenre[]>([]);
+    const [currentIndex, setCurrentIndex] = useState(0);
+    const [showAnswer, setShowAnswer] = useState(false);
+
     {/*useeffectで読み込み時にクイズをロードしてくる */}
     const loadQuestion = async () => {
         const rows = await db.getAllAsync<QuestionWithGenre>('SELECT questions.question,questions.answer,genres.name AS genreName FROM questions JOIN genres ON questions.genre_id = genres.id ORDER BY RANDOM() LIMIT 10');
         setQuestion(rows);
     }
     useEffect(() => { loadQuestion(); }, []);
+
     const handledisplay = () => {
         setShowAnswer(true)
-
     }
     const handlecorrect = () => {
         {/*分かったなら次の問題に進む処理*/}
-        setCurrentIndex(currentIndex+1);
+        setCurrentIndex(currentIndex + 1);
         setShowAnswer(false);
-
     }
     const handlewrong = () => {
-        console.log("間違えた")
         {/*わかるまでもう一回出題するようにする */}
         setQuestion(prev => [...prev, question[currentIndex]]);
-        setCurrentIndex(currentIndex+1);
+        setCurrentIndex(currentIndex + 1);
         setShowAnswer(false);
+    }
 
-    }
-    if (question.length === 0 ){
-        console.log("問題がありません");
-        return null;
-    }
-    if (currentIndex >= question.length){
-        console.log("クイズ終了");
+    if (question.length === 0) {
         return (
-        <View>
-            <ThemedText>クイズ終了</ThemedText>
-            <Button onPress={() => router.dismissAll()} title="ホーム"></Button>
-        </View>)
-
+            <ThemedView style={styles.container}>
+                <ThemedText style={styles.endTitle}>問題がありません</ThemedText>
+                <ThemedText type="small" themeColor="textSecondary" style={styles.centerMsg}>
+                    ジャンルを作って問題を追加してください
+                </ThemedText>
+                <AppButton title="ホームへ" variant="primary" onPress={() => router.dismissAll()} />
+            </ThemedView>
+        )
+    }
+    if (currentIndex >= question.length) {
+        return (
+            <ThemedView style={styles.container}>
+                <ThemedText style={styles.endTitle}>🎉 クイズ終了</ThemedText>
+                <AppButton title="ホームへ" variant="primary" onPress={() => router.dismissAll()} />
+            </ThemedView>
+        )
     }
 
-  return (
+    return (
+        <ThemedView style={styles.container}>
+            <ThemedText type="small" themeColor="textSecondary" style={styles.progress}>
+                {currentIndex + 1} / {question.length}・{question[currentIndex].genreName}
+            </ThemedText>
 
-    <View>
-      {/* クイズの雛形を作る*/}
-      <ThemedText>ジャンル:{question[currentIndex].genreName}</ThemedText>
-      <ThemedText>Q:{question[currentIndex].question}</ThemedText>
-      {/*handledisplayは答えを表示して，わかった，わからないを選択できるようにする*/}
-      {!showAnswer && <Button onPress={handledisplay} title="答え表示"></Button>}
-      {showAnswer && <ThemedText>A:{question[currentIndex].answer}</ThemedText>}
-      {showAnswer && <Button onPress={handlecorrect} title="わかった"></Button>}
-      {showAnswer && <Button onPress={handlewrong} title="わからない"></Button>}
-    </View>
-  )
- }
+            <ThemedView type="backgroundElement" style={styles.card}>
+                <ThemedText style={styles.qText}>{question[currentIndex].question}</ThemedText>
+            </ThemedView>
+
+            {!showAnswer && <AppButton title="答えを見る" variant="secondary" onPress={handledisplay} />}
+
+            {showAnswer && (
+                <>
+                    <ThemedView type="backgroundSelected" style={styles.answerCard}>
+                        <ThemedText style={styles.aText}>{question[currentIndex].answer}</ThemedText>
+                    </ThemedView>
+                    <View style={styles.row}>
+                        <AppButton title="わかった" variant="primary" onPress={handlecorrect} style={styles.flex1} />
+                        <AppButton title="わからない" variant="danger" onPress={handlewrong} style={styles.flex1} />
+                    </View>
+                </>
+            )}
+        </ThemedView>
+    )
+}
+
+const styles = StyleSheet.create({
+  container: { flex: 1, padding: Spacing.four, justifyContent: 'center', gap: Spacing.three },
+  progress: { textAlign: 'center' },
+  card: { borderRadius: 16, padding: Spacing.four, minHeight: 160, justifyContent: 'center' },
+  qText: { fontSize: 22, fontWeight: '700', textAlign: 'center', lineHeight: 30 },
+  answerCard: { borderRadius: 12, padding: Spacing.three },
+  aText: { fontSize: 18, fontWeight: '600', textAlign: 'center' },
+  row: { flexDirection: 'row', gap: Spacing.two },
+  flex1: { flex: 1 },
+  endTitle: { fontSize: 28, lineHeight: 36, fontWeight: '700', textAlign: 'center' },
+  centerMsg: { textAlign: 'center' },
+});
