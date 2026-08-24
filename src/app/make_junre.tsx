@@ -5,7 +5,7 @@ import { SymbolView } from "expo-symbols"
 import { useEffect, useState } from "react"
 import { Alert, Pressable, StyleSheet, TextInput, TouchableOpacity, View } from "react-native"
 
-type Genre = { id: number; name: string };
+import { Genre } from "@/types"
 
 export default function make_junre() {
   const db = useSQLiteContext();

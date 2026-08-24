@@ -4,17 +4,18 @@ import { useSQLiteContext } from "expo-sqlite";
 import { useEffect, useState } from "react";
 import { Button, View } from "react-native";
 
-type QUIZ = {id:number,question:string,answer:string,genreName:string}
+import { QuestionWithGenre } from "@/types";
+
 export default function all_junre_test() {
     const db = useSQLiteContext();
     const router = useRouter();
     const {id ,name} = useLocalSearchParams<{id:string,name:string}>();
-    const [question,setQuestion] = useState<QUIZ[]>([]);
+    const [question,setQuestion] = useState<QuestionWithGenre[]>([]);
     const [currentIndex,setCurrentIndex] = useState(0);
     const [showAnswer,setShowAnswer] = useState(false);
     {/*useeffectで読み込み時にクイズをロードしてくる */}
     const loadQuestion = async () => {
-        const rows = await db.getAllAsync<QUIZ>('SELECT questions.question,questions.answer,genres.name AS genreName FROM questions JOIN genres ON questions.genre_id = genres.id ORDER BY RANDOM() LIMIT 10');
+        const rows = await db.getAllAsync<QuestionWithGenre>('SELECT questions.question,questions.answer,genres.name AS genreName FROM questions JOIN genres ON questions.genre_id = genres.id ORDER BY RANDOM() LIMIT 10');
         setQuestion(rows);
     }
     useEffect(() => { loadQuestion(); }, []);
@@ -38,7 +39,7 @@ export default function all_junre_test() {
     }
     if (question.length === 0 ){
         console.log("問題がありません");
-        return
+        return null;
     }
     if (currentIndex >= question.length){
         console.log("クイズ終了");
@@ -47,18 +48,18 @@ export default function all_junre_test() {
             <ThemedText>クイズ終了</ThemedText>
             <Button onPress={() => router.dismissAll()} title="ホーム"></Button>
         </View>)
-        
+
     }
-   
+
   return (
-  
+
     <View>
       {/* クイズの雛形を作る*/}
       <ThemedText>ジャンル:{question[currentIndex].genreName}</ThemedText>
       <ThemedText>Q:{question[currentIndex].question}</ThemedText>
       {/*handledisplayは答えを表示して，わかった，わからないを選択できるようにする*/}
       {!showAnswer && <Button onPress={handledisplay} title="答え表示"></Button>}
-      {showAnswer && <ThemedText disabled ={true}>A:{question[currentIndex].answer}</ThemedText>}
+      {showAnswer && <ThemedText>A:{question[currentIndex].answer}</ThemedText>}
       {showAnswer && <Button onPress={handlecorrect} title="わかった"></Button>}
       {showAnswer && <Button onPress={handlewrong} title="わからない"></Button>}
     </View>
